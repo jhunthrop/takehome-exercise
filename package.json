@@ -1,0 +1,37 @@
+{
+  "name": "watchtower-lite",
+  "version": "1.0.0",
+  "description": "Incident management system for operational events",
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "build:all": "cd backend && npm run build && cd ../frontend && npm run build",
+    "test:all": "cd backend && npm test && cd ../frontend && npm test",
+    "lint:all": "cd backend && npm run lint && cd ../frontend && npm run lint",
+    "typecheck:all": "cd backend && npm run typecheck && cd ../frontend && npm run typecheck",
+    "dev": "concurrently \"npm run dev:infrastructure\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:infrastructure": "docker compose up postgres redis",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:setup": "npm run install:all && npm run dev:infrastructure-setup && npm run migrate",
+    "dev:infrastructure-setup": "docker compose up -d postgres redis && sleep 5",
+    "start": "docker compose up --build",
+    "stop": "docker compose down",
+    "reset": "docker compose down -v && docker compose up --build",
+    "seed": "curl -XPOST http://localhost:8080/events/batch -H 'content-type: application/json' --data-binary @seed/seed-events.json",
+    "migrate": "cd backend && npm run migrate"
+  },
+  "keywords": [
+    "incident-management",
+    "ops",
+    "monitoring"
+  ],
+  "author": "Candidate",
+  "license": "MIT",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

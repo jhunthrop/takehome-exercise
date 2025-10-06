@@ -1,0 +1,205 @@
+[
+  {
+    "timestamp": "2025-10-01T10:00:00Z",
+    "service": "payments-api",
+    "correlationKey": "payments-api|region=us-east-1",
+    "severity": "ERROR",
+    "title": "5xx spike"
+  },
+  {
+    "timestamp": "2025-10-01T10:01:00Z",
+    "service": "payments-api",
+    "correlationKey": "payments-api|region=us-east-1",
+    "severity": "ERROR",
+    "title": "DB timeouts"
+  },
+  {
+    "timestamp": "2025-10-01T10:02:30Z",
+    "service": "payments-api",
+    "correlationKey": "payments-api|region=us-east-1",
+    "severity": "CRITICAL",
+    "title": "Payment processing failures"
+  },
+  {
+    "timestamp": "2025-10-01T10:07:00Z",
+    "service": "payments-api",
+    "correlationKey": "payments-api|region=us-east-1",
+    "severity": "INFO",
+    "title": "Error rate normalized"
+  },
+  {
+    "timestamp": "2025-10-01T09:45:00Z",
+    "service": "user-service",
+    "correlationKey": "user-service|region=us-west-2",
+    "severity": "WARN",
+    "title": "High memory usage detected"
+  },
+  {
+    "timestamp": "2025-10-01T09:47:00Z",
+    "service": "user-service",
+    "correlationKey": "user-service|region=us-west-2",
+    "severity": "ERROR",
+    "title": "Authentication service degraded"
+  },
+  {
+    "timestamp": "2025-10-01T09:50:00Z",
+    "service": "user-service",
+    "correlationKey": "user-service|region=us-west-2",
+    "severity": "CRITICAL",
+    "title": "Login failures spiking"
+  },
+  {
+    "timestamp": "2025-10-01T11:15:00Z",
+    "service": "notification-service",
+    "correlationKey": "notification-service|env=prod",
+    "severity": "ERROR",
+    "title": "Email delivery failures"
+  },
+  {
+    "timestamp": "2025-10-01T11:16:30Z",
+    "service": "notification-service",
+    "correlationKey": "notification-service|env=prod",
+    "severity": "ERROR",
+    "title": "SMS gateway timeout"
+  },
+  {
+    "timestamp": "2025-10-01T11:20:00Z",
+    "service": "notification-service",
+    "correlationKey": "notification-service|env=prod",
+    "severity": "INFO",
+    "title": "Fallback provider activated"
+  },
+  {
+    "timestamp": "2025-10-01T08:30:00Z",
+    "service": "inventory-api",
+    "correlationKey": "inventory-api|datacenter=east",
+    "severity": "WARN",
+    "title": "Stock sync delays"
+  },
+  {
+    "timestamp": "2025-10-01T12:00:00Z",
+    "service": "search-service",
+    "correlationKey": "search-service|cluster=main",
+    "severity": "ERROR",
+    "title": "Elasticsearch cluster degraded"
+  },
+  {
+    "timestamp": "2025-10-01T12:02:00Z",
+    "service": "search-service",
+    "correlationKey": "search-service|cluster=main",
+    "severity": "CRITICAL",
+    "title": "Search queries timing out"
+  },
+  {
+    "timestamp": "2025-10-01T12:05:00Z",
+    "service": "search-service",
+    "correlationKey": "search-service|cluster=main",
+    "severity": "ERROR",
+    "title": "Index corruption detected"
+  },
+  {
+    "timestamp": "2025-10-01T07:45:00Z",
+    "service": "cdn-service",
+    "correlationKey": "cdn-service|provider=cloudfront",
+    "severity": "WARN",
+    "title": "Cache hit ratio below threshold"
+  },
+  {
+    "timestamp": "2025-10-01T13:30:00Z",
+    "service": "order-service",
+    "correlationKey": "order-service|region=eu-west-1",
+    "severity": "ERROR",
+    "title": "Order processing delays"
+  },
+  {
+    "timestamp": "2025-10-01T13:32:00Z",
+    "service": "order-service",
+    "correlationKey": "order-service|region=eu-west-1",
+    "severity": "ERROR",
+    "title": "Database connection pool exhausted"
+  },
+  {
+    "timestamp": "2025-10-01T13:35:00Z",
+    "service": "order-service",
+    "correlationKey": "order-service|region=eu-west-1",
+    "severity": "CRITICAL",
+    "title": "Order queue backing up"
+  },
+  {
+    "timestamp": "2025-10-01T14:00:00Z",
+    "service": "analytics-service",
+    "correlationKey": "analytics-service|pipeline=events",
+    "severity": "WARN",
+    "title": "Data processing lag increasing"
+  },
+  {
+    "timestamp": "2025-10-01T14:15:00Z",
+    "service": "analytics-service",
+    "correlationKey": "analytics-service|pipeline=events",
+    "severity": "ERROR",
+    "title": "Kafka consumer group rebalancing"
+  },
+  {
+    "timestamp": "2025-10-01T06:00:00Z",
+    "service": "backup-service",
+    "correlationKey": "backup-service|job=daily",
+    "severity": "INFO",
+    "title": "Daily backup completed successfully"
+  },
+  {
+    "timestamp": "2025-10-01T15:30:00Z",
+    "service": "media-service",
+    "correlationKey": "media-service|storage=s3",
+    "severity": "ERROR",
+    "title": "Image upload failures"
+  },
+  {
+    "timestamp": "2025-10-01T15:32:00Z",
+    "service": "media-service",
+    "correlationKey": "media-service|storage=s3",
+    "severity": "CRITICAL",
+    "title": "Storage quota exceeded"
+  },
+  {
+    "timestamp": "2025-10-01T15:45:00Z",
+    "service": "media-service",
+    "correlationKey": "media-service|storage=s3",
+    "severity": "INFO",
+    "title": "Migrated to backup storage"
+  },
+  {
+    "timestamp": "2025-10-01T16:00:00Z",
+    "service": "api-gateway",
+    "correlationKey": "api-gateway|instance=prod-1",
+    "severity": "WARN",
+    "title": "Rate limiting engaged"
+  },
+  {
+    "timestamp": "2025-10-01T16:05:00Z",
+    "service": "api-gateway",
+    "correlationKey": "api-gateway|instance=prod-1",
+    "severity": "ERROR",
+    "title": "Circuit breaker tripped"
+  },
+  {
+    "timestamp": "2025-10-01T17:00:00Z",
+    "service": "recommendation-engine",
+    "correlationKey": "recommendation-engine|model=v2",
+    "severity": "ERROR",
+    "title": "ML model inference errors"
+  },
+  {
+    "timestamp": "2025-10-01T17:05:00Z",
+    "service": "recommendation-engine",
+    "correlationKey": "recommendation-engine|model=v2",
+    "severity": "CRITICAL",
+    "title": "Model serving unavailable"
+  },
+  {
+    "timestamp": "2025-10-01T05:30:00Z",
+    "service": "monitoring-service",
+    "correlationKey": "monitoring-service|alertmanager=main",
+    "severity": "INFO",
+    "title": "Health check passed"
+  }
+]
