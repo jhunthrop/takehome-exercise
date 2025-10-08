@@ -1,38 +1,102 @@
-import { getDatabase } from '../database/connection';
-import { IncomingEvent, StoredEvent } from '../types/events';
-import { logger } from '../utils/logger';
-import { v4 as uuidv4 } from 'uuid';
+import {getDatabase} from "../database/connection";
+import {IncomingEvent, StoredEvent} from "../types/events";
+import {logger} from "../utils/logger";
 
 export class EventService {
   async storeEvent(event: IncomingEvent): Promise<StoredEvent> {
-    // TODO: Implement single event storage
-    // 1. Get database connection
-    // 2. Generate UUID for event
-    // 3. Insert event into events table
-    // 4. Return StoredEvent with mapped fields
-    // Hint: Map correlationKey to correlation_key column
+    const db = getDatabase();
 
-    throw new Error('TODO: Implement storeEvent');
+    const query = `
+      INSERT INTO events (timestamp, service, correlation_key, severity, title)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING id, timestamp, service, correlation_key, severity, title, created_at
+    `;
+
+    const result = await db.query(query, [
+      event.timestamp,
+      event.service,
+      event.correlationKey,
+      event.severity,
+      event.title,
+    ]);
+
+    const row = result.rows[0];
+    return {
+      id: row.id,
+      timestamp: row.timestamp,
+      service: row.service,
+      correlationKey: row.correlation_key,
+      severity: row.severity,
+      title: row.title,
+      createdAt: row.created_at,
+    };
   }
 
   async storeEventBatch(events: IncomingEvent[]): Promise<StoredEvent[]> {
-    // TODO: Implement batch event storage for better performance
-    // 1. Handle empty array case
-    // 2. Build bulk insert query with placeholders
-    // 3. Execute single INSERT with multiple VALUES
-    // 4. Return array of StoredEvent objects
-    // Hint: Use array iteration to build VALUES clauses
+    if (events.length === 0) {
+      return [];
+    }
 
-    throw new Error('TODO: Implement storeEventBatch');
+    const db = getDatabase();
+
+    // Build bulk insert query - way faster than N individual inserts
+    const values: any[] = [];
+    const placeholders: string[] = [];
+
+    events.forEach((event, index) => {
+      const baseIndex = index * 5;
+      placeholders.push(
+        `($${baseIndex + 1}, $${baseIndex + 2}, $${baseIndex + 3}, $${
+          baseIndex + 4
+        }, $${baseIndex + 5})`
+      );
+      values.push(
+        event.timestamp,
+        event.service,
+        event.correlationKey,
+        event.severity,
+        event.title
+      );
+    });
+
+    const query = `
+      INSERT INTO events (timestamp, service, correlation_key, severity, title)
+      VALUES ${placeholders.join(", ")}
+      RETURNING id, timestamp, service, correlation_key, severity, title, created_at
+    `;
+
+    const result = await db.query(query, values);
+
+    logger.info(`Stored ${result.rows.length} events in batch`);
+
+    return result.rows.map((row) => ({
+      id: row.id,
+      timestamp: row.timestamp,
+      service: row.service,
+      correlationKey: row.correlation_key,
+      severity: row.severity,
+      title: row.title,
+      createdAt: row.created_at,
+    }));
   }
 
-  async getEventsByCorrelationKey(correlationKey: string): Promise<StoredEvent[]> {
-    // TODO: Implement event retrieval by correlation key
-    // 1. Query events table filtering by correlation_key
-    // 2. Order by timestamp ASC for chronological timeline
-    // 3. Map database rows to StoredEvent objects
-    // 4. Handle field name mapping (correlation_key -> correlationKey)
+  async getEventsByCorrelationKey(
+    correlationKey: string
+  ): Promise<StoredEvent[]> {
+    const db = getDatabase();
+    const result = await db.query(
+      `SELECT * FROM events WHERE correlation_key = $1 ORDER BY timestamp ASC, created_at ASC`,
+      [correlationKey]
+    );
 
-    throw new Error('TODO: Implement getEventsByCorrelationKey');
+    return result.rows.map((row) => ({
+      id: row.id,
+      timestamp: row.timestamp,
+      service: row.service,
+      correlationKey: row.correlation_key,
+      severity: row.severity,
+      title: row.title,
+      createdAt: row.created_at,
+    }));
   }
 }

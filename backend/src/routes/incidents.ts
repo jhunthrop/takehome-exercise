@@ -15,13 +15,12 @@ const eventService = new EventService();
  */
 incidentsRouter.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // TODO: Implement incident list endpoint
-    // 1. Use IncidentService.getAllIncidents() to fetch all incidents
-    // 2. Return incidents ordered by last_event_at DESC
-    // 3. Include total count in response
-    // This powers the main dashboard view
+    const incidents = await incidentService.getAllIncidents();
 
-    return res.status(501).json({ error: 'TODO: Implement incident list endpoint' });
+    return res.status(200).json({
+      incidents,
+      count: incidents.length
+    });
 
   } catch (error) {
     logger.error('Failed to get incidents:', error);
@@ -41,14 +40,19 @@ incidentsRouter.get('/:id', validateIncidentId, async (req: Request, res: Respon
       return res.status(400).json({ error: 'Incident ID is required' });
     }
 
-    // TODO: Implement incident details endpoint
-    // 1. Use IncidentService.getIncidentById() to get incident
-    // 2. Return 404 if incident not found
-    // 3. Use EventService.getEventsByCorrelationKey() to get related events
-    // 4. Return incident + events + event count
-    // This powers the incident detail view with event timeline
+    const incident = await incidentService.getIncidentById(id);
 
-    return res.status(501).json({ error: 'TODO: Implement incident details endpoint' });
+    if (!incident) {
+      return res.status(404).json({ error: `Incident not found: ${id}` });
+    }
+
+    const events = await eventService.getEventsByCorrelationKey(incident.correlationKey);
+
+    return res.status(200).json({
+      incident,
+      events,
+      eventCount: events.length
+    });
 
   } catch (error) {
     logger.error('Failed to get incident details:', error);
@@ -68,17 +72,24 @@ incidentsRouter.post('/:id/resolve', validateIncidentId, async (req: Request, re
       return res.status(400).json({ error: 'Incident ID is required' });
     }
 
-    // TODO: Implement manual incident resolution
-    // 1. Use IncidentService.resolveIncident(id, false) for manual resolution
-    // 2. Handle "not found" errors with 404 response
-    // 3. Handle "Cannot resolve" errors with 400 response (invalid state transition)
-    // 4. Log the manual resolution
-    // 5. Return success message with updated incident
+    const incident = await incidentService.resolveIncident(id, false);
 
-    return res.status(501).json({ error: 'TODO: Implement manual incident resolution' });
+    return res.status(200).json({
+      message: 'Incident resolved successfully',
+      incident
+    });
 
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to resolve incident:', error);
+
+    // Handle specific error cases
+    if (error.message?.includes('not found')) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (error.message?.includes('Cannot resolve')) {
+      return res.status(400).json({ error: error.message });
+    }
+
     return next(error);
   }
 });
@@ -95,15 +106,22 @@ incidentsRouter.post('/:id/summarize', validateIncidentId, async (req: Request, 
       return res.status(400).json({ error: 'Incident ID is required' });
     }
 
-    // TODO: Implement AI summary generation (OPTIONAL)
-    // 1. Get incident by ID (return 404 if not found)
-    // 2. Get related events by correlation key
-    // 3. Use generateHeuristicSummary() helper function below
-    // 4. Return summary with metadata
-    //
-    // This is OPTIONAL - focus on core incident management first!
+    const incident = await incidentService.getIncidentById(id);
 
-    return res.status(501).json({ error: 'TODO: Implement AI summary generation (optional)' });
+    if (!incident) {
+      return res.status(404).json({ error: `Incident not found: ${id}` });
+    }
+
+    const events = await eventService.getEventsByCorrelationKey(incident.correlationKey);
+
+    const summary = generateHeuristicSummary(incident, events);
+
+    return res.status(200).json({
+      incidentId: id,
+      summary,
+      generatedAt: new Date().toISOString(),
+      method: 'heuristic'
+    });
 
   } catch (error) {
     logger.error('Failed to generate incident summary:', error);
