@@ -24,56 +24,184 @@ describe('EventService', () => {
 
   describe('storeEvent', () => {
     it('should store a single event successfully', async () => {
-      // TODO: Implement this test
-      // 1. Create a mock IncomingEvent
-      // 2. Mock the database query response
-      // 3. Call eventService.storeEvent()
-      // 4. Verify correct SQL query and parameters
-      // 5. Verify returned StoredEvent format
+      const mockEvent: IncomingEvent = {
+        timestamp: '2025-10-07T12:00:00Z',
+        service: 'test-service',
+        correlationKey: 'test|key',
+        severity: 'ERROR',
+        title: 'Test error'
+      };
 
-      expect(true).toBe(true); // Placeholder - replace with actual test
+      const mockDbResponse = {
+        rows: [{
+          id: 1,
+          timestamp: '2025-10-07T12:00:00Z',
+          service: 'test-service',
+          correlation_key: 'test|key',
+          severity: 'ERROR',
+          title: 'Test error',
+          created_at: '2025-10-07T12:00:01Z'
+        }]
+      };
+
+      mockDb.query.mockResolvedValue(mockDbResponse);
+
+      const result = await eventService.storeEvent(mockEvent);
+
+      expect(mockDb.query).toHaveBeenCalledWith(
+        expect.stringContaining('INSERT INTO events'),
+        [
+          mockEvent.timestamp,
+          mockEvent.service,
+          mockEvent.correlationKey,
+          mockEvent.severity,
+          mockEvent.title
+        ]
+      );
+
+      expect(result).toEqual({
+        id: 1,
+        timestamp: '2025-10-07T12:00:00Z',
+        service: 'test-service',
+        correlationKey: 'test|key',
+        severity: 'ERROR',
+        title: 'Test error',
+        createdAt: '2025-10-07T12:00:01Z'
+      });
     });
 
     it('should handle database errors', async () => {
-      // TODO: Implement this test
-      // 1. Create a mock IncomingEvent
-      // 2. Mock database query to throw an error
-      // 3. Verify that storeEvent throws the error
+      const mockEvent: IncomingEvent = {
+        timestamp: '2025-10-07T12:00:00Z',
+        service: 'test-service',
+        correlationKey: 'test|key',
+        severity: 'ERROR',
+        title: 'Test error'
+      };
 
-      expect(true).toBe(true); // Placeholder - replace with actual test
+      mockDb.query.mockRejectedValue(new Error('Database connection failed'));
+
+      await expect(eventService.storeEvent(mockEvent)).rejects.toThrow('Database connection failed');
     });
   });
 
   describe('storeEventBatch', () => {
     it('should return empty array for empty batch', async () => {
-      // TODO: Implement this test
-      // 1. Call storeEventBatch with empty array
-      // 2. Verify it returns empty array without calling database
+      const result = await eventService.storeEventBatch([]);
 
-      expect(true).toBe(true); // Placeholder - replace with actual test
+      expect(result).toEqual([]);
+      expect(mockDb.query).not.toHaveBeenCalled();
     });
 
     it('should store multiple events in batch', async () => {
-      // TODO: Implement this test
-      // 1. Create array of mock IncomingEvents
-      // 2. Mock database query response
-      // 3. Call storeEventBatch
-      // 4. Verify bulk INSERT query with correct placeholders
-      // 5. Verify returned array of StoredEvents
+      const mockEvents: IncomingEvent[] = [
+        {
+          timestamp: '2025-10-07T12:00:00Z',
+          service: 'service-1',
+          correlationKey: 'key-1',
+          severity: 'ERROR',
+          title: 'Error 1'
+        },
+        {
+          timestamp: '2025-10-07T12:01:00Z',
+          service: 'service-2',
+          correlationKey: 'key-2',
+          severity: 'WARN',
+          title: 'Warning 1'
+        }
+      ];
 
-      expect(true).toBe(true); // Placeholder - replace with actual test
+      const mockDbResponse = {
+        rows: [
+          {
+            id: 1,
+            timestamp: '2025-10-07T12:00:00Z',
+            service: 'service-1',
+            correlation_key: 'key-1',
+            severity: 'ERROR',
+            title: 'Error 1',
+            created_at: '2025-10-07T12:00:01Z'
+          },
+          {
+            id: 2,
+            timestamp: '2025-10-07T12:01:00Z',
+            service: 'service-2',
+            correlation_key: 'key-2',
+            severity: 'WARN',
+            title: 'Warning 1',
+            created_at: '2025-10-07T12:01:01Z'
+          }
+        ]
+      };
+
+      mockDb.query.mockResolvedValue(mockDbResponse);
+
+      const result = await eventService.storeEventBatch(mockEvents);
+
+      expect(mockDb.query).toHaveBeenCalledWith(
+        expect.stringContaining('INSERT INTO events'),
+        expect.arrayContaining([
+          '2025-10-07T12:00:00Z',
+          'service-1',
+          'key-1',
+          'ERROR',
+          'Error 1',
+          '2025-10-07T12:01:00Z',
+          'service-2',
+          'key-2',
+          'WARN',
+          'Warning 1'
+        ])
+      );
+
+      expect(result).toHaveLength(2);
+      expect(result[0]?.correlationKey).toBe('key-1');
+      expect(result[1]?.correlationKey).toBe('key-2');
     });
   });
 
   describe('getEventsByCorrelationKey', () => {
     it('should retrieve events by correlation key', async () => {
-      // TODO: Implement this test
-      // 1. Mock database query response with events
-      // 2. Call getEventsByCorrelationKey
-      // 3. Verify correct WHERE clause and ORDER BY
-      // 4. Verify field mapping (correlation_key -> correlationKey)
+      const mockDbResponse = {
+        rows: [
+          {
+            id: 1,
+            timestamp: '2025-10-07T12:00:00Z',
+            service: 'test-service',
+            correlation_key: 'test|key',
+            severity: 'ERROR',
+            title: 'First event',
+            created_at: '2025-10-07T12:00:01Z'
+          },
+          {
+            id: 2,
+            timestamp: '2025-10-07T12:05:00Z',
+            service: 'test-service',
+            correlation_key: 'test|key',
+            severity: 'CRITICAL',
+            title: 'Second event',
+            created_at: '2025-10-07T12:05:01Z'
+          }
+        ]
+      };
 
-      expect(true).toBe(true); // Placeholder - replace with actual test
+      mockDb.query.mockResolvedValue(mockDbResponse);
+
+      const result = await eventService.getEventsByCorrelationKey('test|key');
+
+      expect(mockDb.query).toHaveBeenCalledWith(
+        expect.stringContaining('WHERE correlation_key = $1'),
+        ['test|key']
+      );
+
+      expect(mockDb.query).toHaveBeenCalledWith(
+        expect.stringContaining('ORDER BY timestamp ASC'),
+        expect.any(Array)
+      );
+
+      expect(result).toHaveLength(2);
+      expect(result[0]?.correlationKey).toBe('test|key');
+      expect(result[1]?.correlationKey).toBe('test|key');
     });
   });
 });
